@@ -1,5 +1,5 @@
 import Icon from "./Icon.jsx";
-import { formatMs, formatNumber } from "../format.js";
+import { formatMs, formatNumber, formatUsd } from "../format.js";
 
 function Tile({ icon, label, value, hint }) {
   return (
@@ -15,7 +15,7 @@ function Tile({ icon, label, value, hint }) {
 }
 
 export default function Metrics({ result }) {
-  const { timings, usage, pipeline } = result;
+  const { timings, usage, pipeline, cost, sources } = result;
 
   const segments = [
     { key: "embed", label: "Embed", ms: timings.embedMs, color: "bg-sky-400" },
@@ -26,12 +26,13 @@ export default function Metrics({ result }) {
   ];
 
   const barTotal = segments.reduce((sum, segment) => sum + segment.ms, 0) || 1;
+  const citedCount = sources.filter((source) => source.cited).length;
 
   return (
     <section className="rounded-2xl border border-white/10 bg-slate-900/60 p-5 sm:p-6">
       <h3 className="text-sm font-semibold text-slate-200">Request details</h3>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Tile icon="clock" label="Total time" value={formatMs(timings.totalMs)} />
         <Tile
           icon="search"
@@ -52,6 +53,18 @@ export default function Metrics({ result }) {
               ? `${formatNumber(usage.promptTokens)} in / ${formatNumber(usage.completionTokens)} out`
               : "LLM not called"
           }
+        />
+        <Tile
+          icon="zap"
+          label="Est. cost"
+          value={cost ? formatUsd(cost.total) : "-"}
+          hint="list prices, free tiers: $0"
+        />
+        <Tile
+          icon="file"
+          label="Sources cited"
+          value={`${citedCount} of ${sources.length}`}
+          hint="passages used in the answer"
         />
       </div>
 
@@ -79,7 +92,15 @@ export default function Metrics({ result }) {
         ))}
       </ul>
 
-      <p className="mt-4 text-xs text-slate-500">
+      {cost && (
+        <p className="mt-4 text-xs text-slate-500">
+          Cost estimate: embedding {formatUsd(cost.embedding)} · rerank{" "}
+          {formatUsd(cost.rerank)} · LLM {formatUsd(cost.llm)}. This demo runs
+          on free tiers, so the real cost is $0.
+        </p>
+      )}
+
+      <p className="mt-2 text-xs text-slate-500">
         {pipeline.candidates} retrieved → {pipeline.afterMmr} after MMR →{" "}
         {pipeline.returned} reranked · {pipeline.rerankModel}
       </p>

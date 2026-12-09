@@ -143,6 +143,7 @@ export async function retrieve(rawQuery) {
     title: item.payload.title,
     source: item.payload.source,
     section: item.payload.section,
+    sections: item.payload.sections || [item.payload.section],
     position: item.payload.position,
     totalChunks: item.payload.totalChunks,
     tokenEstimate: item.payload.tokenEstimate,

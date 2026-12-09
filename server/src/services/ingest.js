@@ -5,6 +5,7 @@ import { chunkText, normalizeText } from "./chunker.js";
 import { embedDocuments } from "./embeddings.js";
 
 const UPSERT_BATCH_SIZE = 64;
+const DEFAULT_SECTION = "Main text";
 
 function httpError(status, message) {
   const error = new Error(message);
@@ -44,6 +45,25 @@ function deriveTitle(text) {
   return base.trim().slice(0, 80);
 }
 
+async function assertCapacity(docId, incoming) {
+  const [stats, existing] = await Promise.all([
+    getIndexStats(),
+    qdrant.count(config.qdrant.collection, {
+      exact: true,
+      filter: { must: [{ key: "docId", match: { value: docId } }] },
+    }),
+  ]);
+
+  const projected = stats.points - existing.count + incoming;
+
+  if (projected > config.limits.maxIndexChunks) {
+    throw httpError(
+      409,
+      `The demo index is full (limit ${config.limits.maxIndexChunks} chunks). Please try again later.`
+    );
+  }
+}
+
 export async function ingestDocument({ text, title, source }) {
   const startedAt = Date.now();
 
@@ -69,6 +89,8 @@ export async function ingestDocument({ text, title, source }) {
     throw httpError(400, "There is no content to index.");
   }
 
+  await assertCapacity(docId, chunks.length);
+
   const embedStartedAt = Date.now();
   const vectors = await embedDocuments(chunks.map((chunk) => chunk.text));
   const embedMs = Date.now() - embedStartedAt;
@@ -89,7 +111,8 @@ export async function ingestDocument({ text, title, source }) {
       docId,
       source: docSource,
       title: docTitle,
-      section: chunk.section,
+      section: chunk.section || DEFAULT_SECTION,
+      sections: chunk.sections,
       position: chunk.position,
       totalChunks: chunk.totalChunks,
       tokenEstimate: chunk.tokenEstimate,
@@ -120,7 +143,8 @@ export async function ingestDocument({ text, title, source }) {
     dimensions: config.gemini.embedDimensions,
     chunks: chunks.map((chunk) => ({
       position: chunk.position,
-      section: chunk.section,
+      section: chunk.section || DEFAULT_SECTION,
+      sections: chunk.sections,
       tokenEstimate: chunk.tokenEstimate,
       preview: chunk.text.replace(/\s+/g, " ").slice(0, 90),
     })),

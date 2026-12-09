@@ -45,7 +45,7 @@ function splitLongPiece(piece, maxChars) {
 
 function toUnits(text, maxChars) {
   const units = [];
-  let section = "Introduction";
+  let section = "";
   const paragraphs = text.split(/\n{2,}/);
 
   for (const paragraph of paragraphs) {
@@ -121,17 +121,19 @@ export function chunkText(rawText, options = {}) {
   const chunks = [];
   let body = "";
   let prefix = "";
-  let section = units[0].section;
+  let bodySections = [];
 
   const commit = () => {
     const content = prefix ? `${prefix}\n\n${body}` : body;
     chunks.push({
       text: content,
-      section,
+      section: bodySections[0] || "",
+      sections: bodySections,
       tokenEstimate: estimateTokens(content),
     });
     prefix = tailOf(content, overlapChars);
     body = "";
+    bodySections = [];
   };
 
   for (const unit of units) {
@@ -142,10 +144,12 @@ export function chunkText(rawText, options = {}) {
     if (body && projected > maxChars) {
       commit();
     }
-    if (!body) {
-      section = unit.section;
-    }
+
     body = body ? `${body}\n\n${unit.text}` : unit.text;
+
+    if (unit.section && !bodySections.includes(unit.section)) {
+      bodySections.push(unit.section);
+    }
   }
 
   if (body) {

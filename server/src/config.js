@@ -53,9 +53,14 @@ if (!["low", "medium", "high", "off"].includes(reasoningEffort)) {
   process.exit(1);
 }
 
+const clientOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((value) => value.trim())
+  .filter(Boolean);
+
 export const config = {
   port: Number(process.env.PORT) || 5000,
-  clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
+  clientOrigins,
   qdrant: {
     url: process.env.QDRANT_URL.trim(),
     apiKey: process.env.QDRANT_API_KEY.trim(),
@@ -81,6 +86,7 @@ export const config = {
   },
   limits: {
     maxDocChars: Number(process.env.MAX_DOC_CHARS) || 200000,
+    maxIndexChunks: numberFromEnv("MAX_INDEX_CHUNKS", 500, 10, 100000),
   },
   retrieval: {
     candidates,
@@ -95,5 +101,16 @@ export const config = {
   },
   answering: {
     minRerankScore: numberFromEnv("NO_ANSWER_MIN_SCORE", 0.2, 0, 1),
+  },
+  rateLimit: {
+    windowMs: 60000,
+    askPerWindow: numberFromEnv("RATE_LIMIT_ASK_PER_MIN", 8, 1, 1000),
+    ingestPerWindow: numberFromEnv("RATE_LIMIT_INGEST_PER_MIN", 5, 1, 1000),
+  },
+  pricing: {
+    llmInputPerMillion: numberFromEnv("PRICE_LLM_INPUT_PER_M", 0.33, 0, 1000),
+    llmOutputPerMillion: numberFromEnv("PRICE_LLM_OUTPUT_PER_M", 0.71, 0, 1000),
+    embedPerMillion: numberFromEnv("PRICE_EMBED_PER_M", 0.2, 0, 1000),
+    rerankPerThousand: numberFromEnv("PRICE_RERANK_PER_1K", 2, 0, 1000),
   },
 };

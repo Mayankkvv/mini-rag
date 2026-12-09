@@ -1,22 +1,31 @@
 import express from "express";
 import cors from "cors";
 import { config } from "./config.js";
+import { requestLogger } from "./middleware/requestLogger.js";
+import { rateLimit } from "./middleware/rateLimit.js";
 import documentsRouter from "./routes/documents.js";
 import searchRouter from "./routes/search.js";
 import askRouter from "./routes/ask.js";
 
 const app = express();
 
-app.use(cors({ origin: config.clientOrigin }));
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
+app.use(requestLogger);
+app.use(cors({ origin: config.clientOrigins }));
 app.use(express.json({ limit: "1mb" }));
 
-app.use((req, res, next) => {
-  const start = Date.now();
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${duration}ms`);
-  });
-  next();
+const askLimiter = rateLimit({
+  windowMs: config.rateLimit.windowMs,
+  max: config.rateLimit.askPerWindow,
+  message: "You are asking questions too quickly.",
+});
+
+const ingestLimiter = rateLimit({
+  windowMs: config.rateLimit.windowMs,
+  max: config.rateLimit.ingestPerWindow,
+  message: "Documents are being added too quickly.",
 });
 
 app.get("/api/health", (req, res) => {
@@ -27,6 +36,9 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+app.post(["/api/ask", "/api/search"], askLimiter);
+app.post("/api/documents", ingestLimiter);
+
 app.use("/api/documents", documentsRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/ask", askRouter);
@@ -36,10 +48,30 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-  console.error(err);
-  const status = err.status || 500;
-  const message =
+  let status = err.status || 500;
+  let message =
     status < 500 || err.expose ? err.message : "Internal server error";
+
+  if (err.type === "entity.parse.failed") {
+    status = 400;
+    message = "The request body is not valid JSON.";
+  } else if (err.type === "entity.too.large") {
+    status = 413;
+    message = "The request is too large.";
+  }
+
+  if (status >= 500) {
+    console.error(
+      JSON.stringify({
+        time: new Date().toISOString(),
+        level: "error",
+        id: req.id,
+        message: err.message,
+        stack: err.stack,
+      })
+    );
+  }
+
   res.status(status).json({ error: message });
 });
 

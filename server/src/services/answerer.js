@@ -48,6 +48,7 @@ function buildSources(chunks) {
     title: chunk.title,
     source: chunk.source,
     section: chunk.section,
+    sections: chunk.sections,
     position: chunk.position,
     totalChunks: chunk.totalChunks,
     text: chunk.text,

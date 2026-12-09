@@ -37,8 +37,15 @@ export default function SourceList({ sources, active, answered }) {
           const isOpen = Boolean(open[source.number]);
           const isActive = active && active.number === source.number;
           const relevance = source.rerankScore ?? source.vectorScore ?? 0;
-          const percent = Math.max(0, Math.min(100, Math.round(relevance * 100)));
-          const showSection = source.section && source.section !== source.title;
+          const percent = Math.max(
+            0,
+            Math.min(100, Math.round(relevance * 100)),
+          );
+          const covers = (
+            source.sections && source.sections.length > 0
+              ? source.sections
+              : [source.section]
+          ).filter((name) => name && name !== source.title);
 
           return (
             <li
@@ -74,8 +81,12 @@ export default function SourceList({ sources, active, answered }) {
                   <p className="mt-0.5 truncate text-xs text-slate-500">
                     {source.source} · part {source.position} of{" "}
                     {source.totalChunks}
-                    {showSection ? ` · ${source.section}` : ""}
                   </p>
+                  {covers.length > 0 && (
+                    <p className="mt-1 text-xs leading-5 text-slate-400">
+                      Covers: {covers.join(" · ")}
+                    </p>
+                  )}
                 </div>
                 <div className="w-20 shrink-0 text-right">
                   <p className="text-xs font-medium text-slate-300">
