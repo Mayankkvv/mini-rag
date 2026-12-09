@@ -9,7 +9,9 @@
     "start": "node src/index.js",
     "init:db": "node scripts/init-collection.js",
     "ingest:sample": "node scripts/ingest-sample.js",
-    "eval": "node scripts/run-eval.js"
+    "eval": "node scripts/run-eval.js",
+    "cleanup": "node scripts/cleanup-index.js",
+    "cleanup:apply": "node scripts/cleanup-index.js --apply"
   },
   "keywords": [],
   "type": "module",

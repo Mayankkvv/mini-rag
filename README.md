@@ -169,7 +169,7 @@ API keys stay on the server. `server/.env.example` lists every setting.
 
 `server/eval/gold.json` holds 5 question and answer pairs (3 from the handbook, 2 from the runbook), plus 2 questions that cannot be answered from the documents. Each answerable case names an evidence sentence; a chunk counts as relevant only if it contains it.
 
-Latest run: Latest run (2026-12-09): answer success 5/5, recall@3 5/5, precision@1 100%, citation precision 100%, correct refusals 2/2.
+Latest run (2026-12-09): answer success 5/5, recall@3 5/5, precision@1 100%, citation precision 100%, correct refusals 2/2.
 
 Metrics: answer success (correct keywords and a relevant citation), recall@3, precision@1, precision@3, citation precision, and refusal accuracy. The full table, per-case results and the answers are in [`server/eval/results.md`](server/eval/results.md). Run it yourself with `npm run eval` from the `server` folder.
 
