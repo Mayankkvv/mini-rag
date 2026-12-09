@@ -1,0 +1,54 @@
+[
+  {
+    "id": "G1",
+    "question": "How many days of paid annual leave does an employee get each year, and how many unused days can be carried forward?",
+    "answerable": true,
+    "document": "sample-handbook.md",
+    "evidence": "Up to 8 unused days can be carried forward",
+    "answerKeywords": ["24", "8"]
+  },
+  {
+    "id": "G2",
+    "question": "What is the maximum hotel reimbursement per night in metro cities?",
+    "answerable": true,
+    "document": "sample-handbook.md",
+    "evidence": "INR 7,500 per night in metro cities",
+    "answerKeywords": ["7500"]
+  },
+  {
+    "id": "G3",
+    "question": "If a laptop containing work data is lost or stolen, how quickly must it be reported and to which email address?",
+    "answerable": true,
+    "document": "sample-handbook.md",
+    "evidence": "report it to security@northwind.example within 2 hours",
+    "answerKeywords": ["2 hours", "security@northwind.example"]
+  },
+  {
+    "id": "G4",
+    "question": "How many minutes does the primary on-call engineer have to acknowledge a page?",
+    "answerable": true,
+    "document": "sample-runbook.md",
+    "evidence": "must acknowledge a page within 5 minutes",
+    "answerKeywords": ["5 minutes"]
+  },
+  {
+    "id": "G5",
+    "question": "How often are production database backups taken, and how long are they kept?",
+    "answerable": true,
+    "document": "sample-runbook.md",
+    "evidence": "backed up every 6 hours, and backups are kept for 35 days",
+    "answerKeywords": ["6 hours", "35 days"]
+  },
+  {
+    "id": "N1",
+    "question": "What is the company's pet insurance policy?",
+    "answerable": false,
+    "document": null
+  },
+  {
+    "id": "N2",
+    "question": "Who won the 2022 FIFA World Cup?",
+    "answerable": false,
+    "document": null
+  }
+]

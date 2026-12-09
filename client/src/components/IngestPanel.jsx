@@ -67,7 +67,7 @@ export default function IngestPanel({ onIndexed }) {
     }
     if (trimmed.length > MAX_CHARS) {
       setError(
-        `Text is too long. The limit is ${MAX_CHARS.toLocaleString()} characters.`
+        `Text is too long. The limit is ${MAX_CHARS.toLocaleString()} characters.`,
       );
       return;
     }
@@ -111,6 +111,10 @@ export default function IngestPanel({ onIndexed }) {
       <p className="mt-2 text-sm leading-6 text-slate-400">
         Paste text or upload a .txt or .md file. It is split into overlapping
         chunks, embedded, and stored in a cloud vector database.
+      </p>
+      <p className="mt-3 rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs leading-5 text-amber-200/90">
+        Demo notice: the index is shared and public, so please do not paste
+        confidential or personal text.
       </p>
 
       <label
@@ -245,7 +249,9 @@ export default function IngestPanel({ onIndexed }) {
                     Chunk {chunk.position}
                   </span>{" "}
                   · ~{chunk.tokenEstimate} tokens
-                  <p className="mt-1 truncate text-slate-500">{chunk.preview}</p>
+                  <p className="mt-1 truncate text-slate-500">
+                    {chunk.preview}
+                  </p>
                 </li>
               ))}
             </ul>
