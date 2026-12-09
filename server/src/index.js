@@ -3,13 +3,14 @@ import cors from "cors";
 import { config } from "./config.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { rateLimit } from "./middleware/rateLimit.js";
+import { touchIndex } from "./services/keepalive.js";
 import documentsRouter from "./routes/documents.js";
 import searchRouter from "./routes/search.js";
 import askRouter from "./routes/ask.js";
 
 const app = express();
 
-app.set("trust proxy", 1);
+app.set("trust proxy", config.trustProxy);
 app.disable("x-powered-by");
 
 app.use(requestLogger);
@@ -34,6 +35,19 @@ app.get("/api/health", (req, res) => {
     service: "mini-rag-api",
     timestamp: new Date().toISOString(),
   });
+});
+
+app.get("/api/keepalive", async (req, res, next) => {
+  try {
+    const result = await touchIndex();
+    res.json({
+      status: "ok",
+      qdrantMs: result.ms,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.post(["/api/ask", "/api/search"], askLimiter);

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import Icon from "./Icon.jsx";
 import { formatNumber } from "../format.js";
 
@@ -5,10 +6,26 @@ const STATUS = {
   online: { dot: "bg-emerald-400", label: "API online" },
   offline: { dot: "bg-rose-400", label: "API offline, click to retry" },
   checking: { dot: "bg-amber-400 animate-pulse", label: "Connecting..." },
+  waking: {
+    dot: "bg-amber-400 animate-pulse",
+    label: "Waking the free server, about a minute...",
+  },
 };
 
 export default function Header({ health, stats, onRetry }) {
-  const status = STATUS[health] || STATUS.checking;
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (health !== "checking") {
+      setSlow(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, [health]);
+
+  const key = health === "checking" && slow ? "waking" : health;
+  const status = STATUS[key] || STATUS.checking;
 
   return (
     <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">

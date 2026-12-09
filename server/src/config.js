@@ -60,6 +60,7 @@ const clientOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
 
 export const config = {
   port: Number(process.env.PORT) || 5000,
+  trustProxy: numberFromEnv("TRUST_PROXY_HOPS", 1, 0, 5),
   clientOrigins,
   qdrant: {
     url: process.env.QDRANT_URL.trim(),
