@@ -18,6 +18,14 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+const chunkSizeTokens = Number(process.env.CHUNK_SIZE_TOKENS) || 1000;
+const chunkOverlapTokens = Number(process.env.CHUNK_OVERLAP_TOKENS) || 120;
+
+if (chunkOverlapTokens >= chunkSizeTokens) {
+  console.error("CHUNK_OVERLAP_TOKENS must be smaller than CHUNK_SIZE_TOKENS.");
+  process.exit(1);
+}
+
 export const config = {
   port: Number(process.env.PORT) || 5000,
   clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
@@ -37,5 +45,13 @@ export const config = {
   groq: {
     apiKey: process.env.GROQ_API_KEY.trim(),
     model: (process.env.GROQ_MODEL || "openai/gpt-oss-120b").trim(),
+  },
+  chunking: {
+    sizeTokens: chunkSizeTokens,
+    overlapTokens: chunkOverlapTokens,
+    charsPerToken: 4,
+  },
+  limits: {
+    maxDocChars: Number(process.env.MAX_DOC_CHARS) || 200000,
   },
 };
