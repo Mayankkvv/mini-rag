@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Icon from "./Icon.jsx";
 import Metrics from "./Metrics.jsx";
 import SourceList from "./SourceList.jsx";
-import { card } from "../styles.js";
+import { bodyMuted, card } from "../styles.js";
 
 const REASONS = {
   empty_index: "Nothing has been indexed yet.",
@@ -18,7 +18,7 @@ function AnswerText({ text, sources, onCite }) {
   const parts = text.split(/(\[\d+\])/g);
 
   return (
-    <p className="text-[15px] leading-7 whitespace-pre-wrap text-slate-200">
+    <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty whitespace-pre-wrap">
       {parts.map((part, index) => {
         const match = part.match(/^\[(\d+)\]$/);
         if (!match) {
@@ -35,7 +35,7 @@ function AnswerText({ text, sources, onCite }) {
             type="button"
             onClick={() => onCite(number)}
             title={`Source ${number}: ${source.title}`}
-            className="mx-0.5 inline-flex h-5 min-w-5 -translate-y-0.5 items-center justify-center rounded-md bg-indigo-500/20 px-1 text-xs font-semibold text-indigo-300 ring-1 ring-indigo-400/30 transition hover:bg-indigo-500/40 focus:outline-none focus:ring-2 focus:ring-indigo-300/60"
+            className="mx-0.5 inline-flex h-5 min-w-5 -translate-y-0.5 items-center justify-center rounded-sm bg-light-primary-container/15 dark:bg-dark-primary-container/30 px-gutter-xs font-mono text-mono-sm text-light-primary dark:text-dark-primary ring-1 ring-light-primary/30 dark:ring-dark-primary/30 transition-colors duration-150 ease-out hover:bg-light-primary-container/30 focus-visible:outline-none focus-visible:ring-2"
           >
             {number}
           </button>
@@ -46,15 +46,19 @@ function AnswerText({ text, sources, onCite }) {
 }
 
 function Skeleton() {
+  const bar =
+    "animate-pulse rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high";
+
   return (
-    <div className={card} aria-busy="true">
-      <div className="h-4 w-28 animate-pulse rounded bg-white/10" />
-      <div className="mt-5 space-y-3">
-        <div className="h-3 w-full animate-pulse rounded bg-white/10" />
-        <div className="h-3 w-11/12 animate-pulse rounded bg-white/10" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-white/10" />
+    <div className="flex w-full flex-col gap-gutter-md" role="status">
+      <div className={`h-3 w-24 ${bar}`} />
+      <div className={`h-5 w-3/4 ${bar}`} />
+      <div className="flex flex-col gap-gutter-sm">
+        <div className={`h-3 w-full ${bar}`} />
+        <div className={`h-3 w-11/12 ${bar}`} />
+        <div className={`h-3 w-2/3 ${bar}`} />
       </div>
-      <p className="mt-5 text-xs text-slate-500">
+      <p className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
         Searching, reranking and writing the answer...
       </p>
     </div>
@@ -63,22 +67,51 @@ function Skeleton() {
 
 function EmptyState() {
   return (
-    <div className={`${card} flex flex-col items-center py-12 text-center`}>
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 text-slate-400">
-        <Icon name="search" className="h-6 w-6" />
+    <div className="mx-auto flex max-w-md flex-col items-center gap-gutter-md text-center">
+      <div className="rounded-lg bg-light-primary-container/10 dark:bg-dark-primary-container/10 p-gutter-sm">
+        <div className="flex h-12 w-12 items-center justify-center rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-xs">
+          <Icon
+            name="search"
+            className="text-headline-lg text-light-primary dark:text-dark-primary"
+          />
+        </div>
       </div>
-      <h3 className="mt-4 text-base font-medium text-slate-200">
-        Your answer will appear here
-      </h3>
-      <p className="mt-1 max-w-sm text-sm text-slate-500">
-        Ask a question or pick an example. You will see the answer, its
-        citations, and the passages it came from.
-      </p>
+      <div className="flex flex-col gap-gutter-xs">
+        <h3 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface text-balance">
+          Your answer will appear here
+        </h3>
+        <p className={bodyMuted}>
+          Ask a question or pick an example. You will see the answer, its
+          citations, and the passages it came from.
+        </p>
+      </div>
     </div>
   );
 }
 
-export default function AnswerCard({ result, loading, error }) {
+function ErrorState({ message }) {
+  return (
+    <div
+      role="alert"
+      className="mx-auto flex w-full max-w-lg items-start gap-gutter-md rounded-base border border-light-error/30 dark:border-dark-error/30 bg-light-error-container dark:bg-dark-error-container p-gutter-md"
+    >
+      <Icon
+        name="error"
+        className="text-headline-md shrink-0 text-light-error dark:text-dark-error"
+      />
+      <div className="flex flex-col gap-gutter-xs">
+        <p className="font-title text-title-md text-light-on-error-container dark:text-dark-on-error-container">
+          Something went wrong
+        </p>
+        <p className="font-body text-body-sm text-light-on-error-container dark:text-dark-on-error-container">
+          {message}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function AnswerCard({ result, loading, error, onClear }) {
   const [active, setActive] = useState(null);
 
   useEffect(() => {
@@ -89,81 +122,90 @@ export default function AnswerCard({ result, loading, error }) {
     setActive({ number, tick: Date.now() });
   };
 
-  if (loading) {
-    return <Skeleton />;
-  }
-
-  if (error) {
-    return (
-      <div
-        role="alert"
-        className="rounded-2xl border border-rose-400/20 bg-rose-400/10 p-5 text-sm text-rose-200"
-      >
-        <p className="flex items-center gap-2 font-medium">
-          <Icon name="alert" />
-          Something went wrong
-        </p>
-        <p className="mt-2 text-rose-200/90">{error}</p>
-      </div>
-    );
-  }
-
-  if (!result) {
-    return <EmptyState />;
-  }
-
-  const answered = result.status === "answered";
+  const showResult = Boolean(!loading && !error && result);
+  const answered = showResult && result.status === "answered";
 
   return (
-    <div aria-live="polite" className="space-y-6">
-      <section className={card}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {answered ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-400/20">
-              <Icon name="check" className="h-3.5 w-3.5" />
-              Answered
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/10 px-2.5 py-1 text-xs font-medium text-amber-300 ring-1 ring-amber-400/20">
-              <Icon name="alert" className="h-3.5 w-3.5" />
-              No answer found
-            </span>
-          )}
-          <span className="text-xs text-slate-500">
-            {result.model ? `via ${result.model}` : "language model not called"}
-          </span>
-        </div>
+    <>
+      <article
+        className={`${card} flex-1 min-h-[280px] p-gutter-xl flex flex-col ${
+          showResult ? "" : "justify-center"
+        }`}
+        aria-live="polite"
+        aria-busy={loading}
+      >
+        {loading && <Skeleton />}
+        {!loading && error && <ErrorState message={error} />}
+        {!loading && !error && !result && <EmptyState />}
 
-        <p className="mt-4 text-sm text-slate-500">
-          Q: <span className="text-slate-300">{result.query}</span>
-        </p>
+        {showResult && (
+          <div className="animate-enter flex flex-col gap-gutter-lg text-left">
+            <div className="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-gutter-md">
+              <div className="flex min-w-0 flex-col gap-gutter-xs">
+                <div className="flex flex-wrap items-center gap-gutter-sm">
+                  <span className="font-label text-label-sm uppercase text-light-primary dark:text-dark-primary">
+                    Answer
+                  </span>
+                  {answered ? (
+                    <span className="inline-flex items-center gap-gutter-xs rounded-full bg-success/15 px-gutter-sm py-0.5 font-label text-label-sm text-on-success dark:text-success">
+                      <Icon name="check_circle" filled className="text-label-lg" />
+                      Answered
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-gutter-xs rounded-full bg-light-tertiary-container/15 dark:bg-dark-tertiary/15 px-gutter-sm py-0.5 font-label text-label-sm text-light-tertiary dark:text-dark-tertiary">
+                      <Icon name="warning" filled className="text-label-lg" />
+                      No answer found
+                    </span>
+                  )}
+                  <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline">
+                    {result.model
+                      ? `via ${result.model}`
+                      : "language model not called"}
+                  </span>
+                </div>
+                <h3 className="break-words font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                  {result.query}
+                </h3>
+              </div>
 
-        <div className="mt-3 border-t border-white/10 pt-4">
-          {answered ? (
-            <AnswerText
-              text={result.answer}
-              sources={result.sources}
-              onCite={handleCite}
-            />
-          ) : (
-            <>
-              <p className="text-base text-slate-200">{result.answer}</p>
-              {REASONS[result.reason] && (
-                <p className="mt-2 text-sm text-slate-400">
-                  {REASONS[result.reason]}
+              <button
+                type="button"
+                onClick={onClear}
+                aria-label="Clear answer"
+                className="inline-flex shrink-0 items-center gap-gutter-xs rounded-base bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-150 ease-out hover:text-light-on-surface dark:hover:text-dark-on-surface"
+              >
+                <Icon name="close" className="text-label-lg" />
+                <span className="font-label text-label-md">Clear</span>
+              </button>
+            </div>
+
+            {answered ? (
+              <AnswerText
+                text={result.answer}
+                sources={result.sources}
+                onCite={handleCite}
+              />
+            ) : (
+              <div className="flex flex-col gap-gutter-xs">
+                <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                  {result.answer}
                 </p>
-              )}
-            </>
-          )}
-        </div>
-      </section>
+                {REASONS[result.reason] && (
+                  <p className={bodyMuted}>{REASONS[result.reason]}</p>
+                )}
+              </div>
+            )}
 
-      <Metrics result={result} />
-      <SourceList
-        sources={result.sources}
-        active={active}
-        answered={answered}
-      />
-    </div>
+            <SourceList
+              sources={result.sources}
+              active={active}
+              answered={answered}
+            />
+          </div>
+        )}
+      </article>
+
+      {showResult && <Metrics result={result} />}
+    </>
   );
 }

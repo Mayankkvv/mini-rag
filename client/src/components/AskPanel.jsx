@@ -1,6 +1,15 @@
 import { useState } from "react";
 import Icon, { Spinner } from "./Icon.jsx";
-import { card, inputBase, primaryButton } from "../styles.js";
+import {
+  buttonPrimary,
+  cardInteractive,
+  chipActive,
+  chipBase,
+  chipIdle,
+  field,
+  labelCaps,
+  numberBadge,
+} from "../styles.js";
 
 const MAX_CHARS = 1000;
 
@@ -31,6 +40,7 @@ const EXAMPLES = [
 
 export default function AskPanel({ onAsk, loading }) {
   const [query, setQuery] = useState("");
+  const [activeExample, setActiveExample] = useState(null);
 
   const submit = (value) => {
     const trimmed = value.trim();
@@ -45,6 +55,11 @@ export default function AskPanel({ onAsk, loading }) {
     submit(query);
   };
 
+  const handleChange = (event) => {
+    setQuery(event.target.value);
+    setActiveExample(null);
+  };
+
   const handleKeyDown = (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
@@ -53,73 +68,76 @@ export default function AskPanel({ onAsk, loading }) {
   };
 
   const handleExample = (example) => {
-    setQuery(example);
-    submit(example);
+    setQuery(example.query);
+    setActiveExample(example.label);
+    submit(example.query);
   };
 
   return (
-    <section className={card}>
-      <div className="flex items-center gap-3">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/20 text-sm font-semibold text-violet-300">
-          2
-        </span>
-        <h2 className="text-lg font-semibold text-white">Ask a question</h2>
-      </div>
+    <article
+      className={`${cardInteractive} p-gutter-lg flex flex-col gap-gutter-md`}
+    >
+      <header className="flex items-center gap-gutter-sm">
+        <span className={numberBadge}>2</span>
+        <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+          Ask a question
+        </h2>
+      </header>
 
-      <form className="mt-4" onSubmit={handleSubmit}>
-        <label htmlFor="question" className="sr-only">
-          Your question
-        </label>
+      <form className="flex flex-col gap-gutter-md" onSubmit={handleSubmit}>
         <textarea
-          id="question"
+          id="question-input"
           rows={3}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={handleChange}
           onKeyDown={handleKeyDown}
           maxLength={MAX_CHARS}
+          aria-label="Ask something about your documents"
           placeholder="Ask something about your documents..."
-          className={`${inputBase} resize-none text-base`}
+          className={`${field} resize-none p-gutter-md`}
         />
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <span className="text-xs text-slate-500">Ctrl + Enter to send</span>
+
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div className="flex items-center gap-gutter-xs">
+            <kbd className="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Ctrl + Enter
+            </kbd>
+            <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              to send
+            </span>
+          </div>
+
           <button
             type="submit"
-            className={primaryButton}
+            className={buttonPrimary}
             disabled={loading || !query.trim()}
           >
-            {loading ? (
-              <>
-                <Spinner />
-                Working...
-              </>
-            ) : (
-              <>
-                Ask
-                <Icon name="arrow" />
-              </>
-            )}
+            <span className="font-label text-label-lg">
+              {loading ? "Working..." : "Ask"}
+            </span>
+            {loading ? <Spinner /> : <Icon name="arrow_forward" />}
           </button>
         </div>
       </form>
 
-      <div className="mt-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          Try an example
-        </p>
-        <div className="mt-2 flex flex-wrap gap-2">
+      <footer className="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+        <span className={labelCaps}>Try an example</span>
+        <div className="flex flex-wrap items-center gap-gutter-sm">
           {EXAMPLES.map((example) => (
             <button
               key={example.label}
               type="button"
               disabled={loading}
-              onClick={() => handleExample(example.query)}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300 transition hover:border-indigo-400/40 hover:bg-indigo-500/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() => handleExample(example)}
+              className={`${chipBase} ${
+                activeExample === example.label ? chipActive : chipIdle
+              }`}
             >
               {example.label}
             </button>
           ))}
         </div>
-      </div>
-    </section>
+      </footer>
+    </article>
   );
 }

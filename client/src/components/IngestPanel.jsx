@@ -2,7 +2,17 @@ import { useRef, useState } from "react";
 import Icon, { Spinner } from "./Icon.jsx";
 import { indexDocument } from "../api.js";
 import { formatMs, formatNumber } from "../format.js";
-import { card, inputBase, primaryButton, secondaryButton } from "../styles.js";
+import {
+  bodyMuted,
+  buttonPrimary,
+  buttonSecondary,
+  cardInteractive,
+  field,
+  inset,
+  insetBorder,
+  labelCaps,
+  numberBadge,
+} from "../styles.js";
 
 const MAX_CHARS = 200000;
 const MAX_FILE_BYTES = 1024 * 1024;
@@ -67,7 +77,7 @@ export default function IngestPanel({ onIndexed }) {
     }
     if (trimmed.length > MAX_CHARS) {
       setError(
-        `Text is too long. The limit is ${MAX_CHARS.toLocaleString()} characters.`,
+        `Text is too long. The limit is ${MAX_CHARS.toLocaleString()} characters.`
       );
       return;
     }
@@ -101,68 +111,132 @@ export default function IngestPanel({ onIndexed }) {
   };
 
   return (
-    <section className={card}>
-      <div className="flex items-center gap-3">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/20 text-sm font-semibold text-indigo-300">
-          1
-        </span>
-        <h2 className="text-lg font-semibold text-white">Add knowledge</h2>
-      </div>
-      <p className="mt-2 text-sm leading-6 text-slate-400">
-        Paste text or upload a .txt or .md file. It is split into overlapping
-        chunks, embedded, and stored in a cloud vector database.
-      </p>
-      <p className="mt-3 rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs leading-5 text-amber-200/90">
-        Demo notice: the index is shared and public, so please do not paste
-        confidential or personal text.
-      </p>
-
-      <label
-        htmlFor="doc-title"
-        className="mt-5 block text-xs font-medium uppercase tracking-wide text-slate-400"
-      >
-        Title (optional)
-      </label>
-      <input
-        id="doc-title"
-        type="text"
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
-        maxLength={120}
-        placeholder="e.g. Company handbook"
-        className={`${inputBase} mt-1.5`}
-      />
-
-      <div className="mt-4 flex items-center justify-between">
-        <label
-          htmlFor="doc-text"
-          className="text-xs font-medium uppercase tracking-wide text-slate-400"
-        >
-          Text
-        </label>
-        <span
-          className={`text-xs ${overLimit ? "text-rose-400" : "text-slate-500"}`}
-        >
-          {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
-        </span>
-      </div>
-      <textarea
-        id="doc-text"
-        rows={10}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        placeholder="Paste the text you want to ask questions about..."
-        className={`${inputBase} mt-1.5 resize-y font-mono leading-6`}
-      />
-
-      {fileName && (
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
-          <Icon name="file" className="h-3.5 w-3.5" />
-          {fileName}
+    <article
+      className={`${cardInteractive} flex-1 p-gutter-lg flex flex-col gap-gutter-lg`}
+    >
+      <header className="flex flex-col gap-gutter-sm">
+        <div className="flex items-center gap-gutter-sm">
+          <span className={numberBadge}>1</span>
+          <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+            Add knowledge
+          </h2>
+        </div>
+        <p className={bodyMuted}>
+          Paste text or upload a .txt or .md file. It is split into overlapping
+          chunks, embedded, and stored in a cloud vector database.
         </p>
-      )}
+        <p className="flex items-start gap-gutter-sm rounded-base border border-light-tertiary/30 dark:border-dark-tertiary/30 bg-light-tertiary-container/10 dark:bg-dark-tertiary/10 px-gutter-md py-gutter-sm font-body text-body-sm text-light-tertiary dark:text-dark-tertiary">
+          <Icon name="info" className="text-title-md shrink-0" />
+          <span>
+            Demo notice: the index is shared and public, so please do not paste
+            confidential or personal text.
+          </span>
+        </p>
+      </header>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      <div className="flex-1 flex flex-col gap-gutter-md">
+        <label className="flex flex-col gap-gutter-xs">
+          <span className={labelCaps}>Title (optional)</span>
+          <input
+            id="doc-title"
+            type="text"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            maxLength={120}
+            placeholder="e.g. Company handbook"
+            className={`${field} px-gutter-md py-gutter-sm`}
+          />
+        </label>
+
+        <label className="flex-1 flex flex-col gap-gutter-xs">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <span className={labelCaps}>Text</span>
+            <span
+              className={`font-mono text-mono-sm tabular-nums ${
+                overLimit
+                  ? "text-light-error dark:text-dark-error"
+                  : "text-light-on-surface-variant dark:text-dark-outline"
+              }`}
+            >
+              {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
+            </span>
+          </div>
+          <textarea
+            id="doc-text"
+            rows={12}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder="Paste the text you want to ask questions about..."
+            className={`${field} flex-1 min-h-[280px] resize-y p-gutter-md`}
+          />
+        </label>
+
+        {fileName && (
+          <p className="flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <Icon name="description" className="text-label-lg" />
+            {fileName}
+          </p>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-gutter-sm rounded-base border border-light-error/30 dark:border-dark-error/30 bg-light-error-container dark:bg-dark-error-container px-gutter-md py-gutter-sm"
+          >
+            <Icon
+              name="error"
+              className="text-title-md shrink-0 text-light-error dark:text-dark-error"
+            />
+            <span className="font-body text-body-sm text-light-on-error-container dark:text-dark-on-error-container">
+              {error}
+            </span>
+          </div>
+        )}
+
+        {result && (
+          <div
+            className={`${inset} ${insetBorder} px-gutter-md py-gutter-sm flex flex-col gap-gutter-sm`}
+          >
+            <div className="flex items-center gap-gutter-sm">
+              <Icon
+                name="check_circle"
+                filled
+                className="text-title-md text-success"
+              />
+              <span className="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                "{result.title}" split into {result.chunkCount} chunks and
+                indexed.
+              </span>
+            </div>
+            <p className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              ~{formatNumber(result.totalTokenEstimate)} tokens ·{" "}
+              {formatMs(result.timings.totalMs)}
+            </p>
+            <details>
+              <summary className="cursor-pointer font-label text-label-md text-light-primary dark:text-dark-primary">
+                View chunks
+              </summary>
+              <ul className="mt-gutter-sm flex flex-col gap-gutter-xs">
+                {result.chunks.map((chunk) => (
+                  <li
+                    key={chunk.position}
+                    className="rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high px-gutter-sm py-gutter-xs"
+                  >
+                    <p className="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+                      Chunk {chunk.position} · ~{chunk.tokenEstimate} tokens
+                    </p>
+                    <p className="truncate font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {chunk.preview}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        )}
+      </div>
+
+      <footer className="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
         <input
           ref={fileInput}
           type="file"
@@ -172,92 +246,34 @@ export default function IngestPanel({ onIndexed }) {
         />
         <button
           type="button"
-          className={secondaryButton}
+          className={buttonSecondary}
           onClick={() => fileInput.current && fileInput.current.click()}
           disabled={loading}
         >
           <Icon name="upload" />
-          Upload file
+          <span className="font-label text-label-lg">Upload file</span>
         </button>
         <button
           type="button"
-          className={primaryButton}
+          className={buttonPrimary}
           onClick={handleIndex}
           disabled={loading || !text.trim()}
         >
-          {loading ? (
-            <>
-              <Spinner />
-              Indexing...
-            </>
-          ) : (
-            "Index text"
-          )}
+          {loading ? <Spinner /> : <Icon name="auto_awesome" />}
+          <span className="font-label text-label-lg">
+            {loading ? "Indexing..." : "Index text"}
+          </span>
         </button>
         {text && !loading && (
           <button
             type="button"
             onClick={handleClear}
-            className="ml-auto text-sm text-slate-400 transition hover:text-slate-200"
+            className="ml-auto font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-150 ease-out hover:text-light-on-surface dark:hover:text-dark-on-surface"
           >
             Clear
           </button>
         )}
-      </div>
-
-      {error && (
-        <p
-          role="alert"
-          className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"
-        >
-          {error}
-        </p>
-      )}
-
-      {result && (
-        <div className="mt-5 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
-          <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
-            <Icon name="check" />
-            Indexed: {result.title}
-          </p>
-          <div className="mt-3 grid grid-cols-3 gap-3">
-            {[
-              ["Chunks", formatNumber(result.chunkCount)],
-              ["Tokens (est.)", formatNumber(result.totalTokenEstimate)],
-              ["Time", formatMs(result.timings.totalMs)],
-            ].map(([label, value]) => (
-              <div
-                key={label}
-                className="rounded-lg bg-white/5 px-3 py-2 text-center"
-              >
-                <p className="text-base font-semibold text-white">{value}</p>
-                <p className="text-xs text-slate-400">{label}</p>
-              </div>
-            ))}
-          </div>
-          <details className="mt-3">
-            <summary className="cursor-pointer text-xs text-slate-400 hover:text-slate-200">
-              View chunks
-            </summary>
-            <ul className="mt-2 space-y-2">
-              {result.chunks.map((chunk) => (
-                <li
-                  key={chunk.position}
-                  className="rounded-lg bg-white/5 px-3 py-2 text-xs text-slate-300"
-                >
-                  <span className="font-medium text-slate-200">
-                    Chunk {chunk.position}
-                  </span>{" "}
-                  · ~{chunk.tokenEstimate} tokens
-                  <p className="mt-1 truncate text-slate-500">
-                    {chunk.preview}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
-      )}
-    </section>
+      </footer>
+    </article>
   );
 }

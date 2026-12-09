@@ -54,34 +54,32 @@ export default function App() {
     }
   };
 
+  const handleClear = () => {
+    setResult(null);
+    setAskError("");
+  };
+
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-120 overflow-hidden"
-        aria-hidden="true"
-      >
-        <div className="absolute -top-32 left-1/4 h-80 w-80 rounded-full bg-indigo-600/25 blur-3xl" />
-        <div className="absolute -top-20 right-1/4 h-72 w-72 rounded-full bg-violet-600/20 blur-3xl" />
-      </div>
+    <div className="min-h-screen flex flex-col">
+      <Header health={health} stats={stats} onRetry={handleRetry} />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <Header health={health} stats={stats} onRetry={handleRetry} />
-
-        <main className="mt-8 grid gap-6 lg:grid-cols-5">
-          <div className="lg:col-span-2">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-gutter-lg lg:px-page-margin py-gutter-lg">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <section className="lg:col-span-5 flex flex-col">
             <IngestPanel onIndexed={refreshStats} />
-          </div>
-          <div className="space-y-6 lg:col-span-3">
-            <AskPanel onAsk={handleAsk} loading={asking} />
-            <AnswerCard result={result} loading={asking} error={askError} />
-          </div>
-        </main>
+          </section>
 
-        <footer className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-slate-500">
-          Built with React, Express, Qdrant, Gemini embeddings, Cohere rerank
-          and Groq.
-        </footer>
-      </div>
+          <section className="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <AskPanel onAsk={handleAsk} loading={asking} />
+            <AnswerCard
+              result={result}
+              loading={asking}
+              error={askError}
+              onClear={handleClear}
+            />
+          </section>
+        </div>
+      </main>
     </div>
   );
 }
