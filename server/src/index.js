@@ -9,6 +9,13 @@ import searchRouter from "./routes/search.js";
 import askRouter from "./routes/ask.js";
 
 const app = express();
+const cors = require("cors");
+
+app.use(cors({
+  origin: "https://mini-rag-mayank231.vercel.app",
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
 
 app.set("trust proxy", config.trustProxy);
 app.disable("x-powered-by");
