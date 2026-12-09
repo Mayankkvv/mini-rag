@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { config } from "./config.js";
 import documentsRouter from "./routes/documents.js";
+import searchRouter from "./routes/search.js";
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/documents", documentsRouter);
+app.use("/api/search", searchRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: "Route not found" });

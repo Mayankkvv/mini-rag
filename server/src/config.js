@@ -18,6 +18,19 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+function numberFromEnv(name, fallback, min, max) {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === "") {
+    return fallback;
+  }
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < min || value > max) {
+    console.error(`${name} must be a number between ${min} and ${max}.`);
+    process.exit(1);
+  }
+  return value;
+}
+
 const chunkSizeTokens = Number(process.env.CHUNK_SIZE_TOKENS) || 1000;
 const chunkOverlapTokens = Number(process.env.CHUNK_OVERLAP_TOKENS) || 120;
 
@@ -25,6 +38,11 @@ if (chunkOverlapTokens >= chunkSizeTokens) {
   console.error("CHUNK_OVERLAP_TOKENS must be smaller than CHUNK_SIZE_TOKENS.");
   process.exit(1);
 }
+
+const candidates = numberFromEnv("RETRIEVE_CANDIDATES", 20, 1, 100);
+const mmrTopK = Math.min(numberFromEnv("MMR_TOP_K", 6, 1, 50), candidates);
+const mmrLambda = numberFromEnv("MMR_LAMBDA", 0.7, 0, 1);
+const rerankTopN = Math.min(numberFromEnv("RERANK_TOP_N", 3, 1, 20), mmrTopK);
 
 export const config = {
   port: Number(process.env.PORT) || 5000,
@@ -41,6 +59,7 @@ export const config = {
   },
   cohere: {
     apiKey: process.env.COHERE_API_KEY.trim(),
+    rerankModel: (process.env.COHERE_RERANK_MODEL || "rerank-v3.5").trim(),
   },
   groq: {
     apiKey: process.env.GROQ_API_KEY.trim(),
@@ -53,5 +72,11 @@ export const config = {
   },
   limits: {
     maxDocChars: Number(process.env.MAX_DOC_CHARS) || 200000,
+  },
+  retrieval: {
+    candidates,
+    mmrTopK,
+    mmrLambda,
+    rerankTopN,
   },
 };
