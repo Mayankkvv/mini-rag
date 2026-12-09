@@ -44,6 +44,15 @@ const mmrTopK = Math.min(numberFromEnv("MMR_TOP_K", 6, 1, 50), candidates);
 const mmrLambda = numberFromEnv("MMR_LAMBDA", 0.7, 0, 1);
 const rerankTopN = Math.min(numberFromEnv("RERANK_TOP_N", 3, 1, 20), mmrTopK);
 
+const reasoningEffort = (process.env.LLM_REASONING_EFFORT || "low")
+  .trim()
+  .toLowerCase();
+
+if (!["low", "medium", "high", "off"].includes(reasoningEffort)) {
+  console.error("LLM_REASONING_EFFORT must be low, medium, high or off.");
+  process.exit(1);
+}
+
 export const config = {
   port: Number(process.env.PORT) || 5000,
   clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
@@ -78,5 +87,13 @@ export const config = {
     mmrTopK,
     mmrLambda,
     rerankTopN,
+  },
+  llm: {
+    temperature: numberFromEnv("LLM_TEMPERATURE", 0.1, 0, 1),
+    maxCompletionTokens: numberFromEnv("LLM_MAX_TOKENS", 1500, 200, 8000),
+    reasoningEffort: reasoningEffort === "off" ? null : reasoningEffort,
+  },
+  answering: {
+    minRerankScore: numberFromEnv("NO_ANSWER_MIN_SCORE", 0.2, 0, 1),
   },
 };

@@ -3,6 +3,7 @@ import cors from "cors";
 import { config } from "./config.js";
 import documentsRouter from "./routes/documents.js";
 import searchRouter from "./routes/search.js";
+import askRouter from "./routes/ask.js";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/documents", documentsRouter);
 app.use("/api/search", searchRouter);
+app.use("/api/ask", askRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: "Route not found" });
@@ -36,7 +38,8 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error(err);
   const status = err.status || 500;
-  const message = status < 500 ? err.message : "Internal server error";
+  const message =
+    status < 500 || err.expose ? err.message : "Internal server error";
   res.status(status).json({ error: message });
 });
 
