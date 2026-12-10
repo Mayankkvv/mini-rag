@@ -2,7 +2,7 @@
 
 A small Retrieval-Augmented Generation app. Paste or upload text, it is chunked, embedded and stored in a **cloud-hosted vector database**. Ask a question and the app retrieves candidate chunks, **reranks** them, and has an LLM write a **grounded answer with inline citations** that map to the source passages shown below it.
 
-- **Live app:** https://client-mayank231.vercel.app/
+- **Live app:** https://mini-rag-mayank231.vercel.app/
 - **API:** https://mini-rag-api-iqk0.onrender.com/api/health
 - **Repository:** https://github.com/Mayankkvv/mini-rag
 - **Resume:** https://drive.google.com/file/d/1p0x4YhfYvmx4KcYRal7Pl2JfDzcUfmxz/view?usp=sharing
